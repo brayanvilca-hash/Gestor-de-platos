@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulcaCalc Pro - Empalmes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .logo-press { width: 40px; height: 40px; fill: #f59e0b; }
+        .bg-industrial { background-color: #1f2937; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen pb-10">
+
+    <header class="bg-industrial text-white p-4 shadow-lg flex items-center gap-4 sticky top-0 z-10">
+        <svg class="logo-press" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 7h10v2H7zm0 4h10v2H7zm0 4h7v2H7z"/>
+        </svg>
+        <div>
+            <h1 class="text-xl font-bold text-amber-500">VulcaCalc Pro</h1>
+            <p class="text-xs text-gray-400">Calculadora de Platos y Empalmes</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-6 mt-2">
+        
+        <!-- Formulario -->
+        <section class="bg-white p-5 rounded-lg shadow-md md:col-span-1">
+            <h2 class="text-lg font-bold mb-4 border-b pb-2 text-gray-700">1. Datos del Empalme</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Ancho de la Faja (Pulgadas)</label>
+                    <input type="number" id="anchoFaja" value="72" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 text-lg">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Ángulo de Corte</label>
+                        <select id="angulo" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white">
+                            <option value="17">17°</option>
+                            <option value="22" selected>22°</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Empalme c/Lado (")</label>
+                        <input type="number" id="empalmeLado" value="4" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 text-lg">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Largo del Empalme (")</label>
+                    <input type="number" id="largoEmpalme" value="20" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 text-lg">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Distribución de Platos</label>
+                    <select id="orientacion" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white">
+                        <option value="vertical">Vertical (Como tu foto)</option>
+                        <option value="horizontal">Horizontal (Rompecabezas)</option>
+                    </select>
+                </div>
+
+                <h2 class="text-lg font-bold mb-2 border-b pb-2 mt-6 text-gray-700">2. Vigas (Crossbeams)</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Ancho Viga (")</label>
+                        <input type="number" id="anchoViga" value="4" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Separación (")</label>
+                        <input type="number" id="separacionVigas" value="6" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-amber-500 text-lg">
+                    </div>
+                </div>
+
+                <button onclick="calcular()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-4 rounded-lg shadow transition-colors mt-4 text-lg">
+                    CALCULAR EMPALME
+                </button>
+            </div>
+        </section>
+
+        <!-- Resultados -->
+        <section class="bg-white p-5 rounded-lg shadow-md md:col-span-2 space-y-6">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h2 class="text-lg font-bold text-gray-700">Resultados</h2>
+                <button onclick="guardarMedidas()" class="text-sm bg-gray-800 hover:bg-gray-900 text-white py-2 px-3 rounded-lg shadow">
+                    💾 Guardar
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
+                    <span class="block text-xs text-amber-800 font-semibold">Ancho del Plato</span>
+                    <span id="resAnchoPlato" class="text-2xl font-bold text-amber-600">--</span>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg border">
+                    <span class="block text-xs text-gray-500 font-semibold">Cant. Platos</span>
+                    <span id="resCantPlatos" class="text-2xl font-bold text-gray-700">--</span>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg border">
+                    <span class="block text-xs text-gray-500 font-semibold">Cant. Vigas</span>
+                    <span id="resCantVigas" class="text-2xl font-bold text-gray-700">--</span>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg border">
+                    <span class="block text-xs text-gray-500 font-semibold">Largo Viga</span>
+                    <span id="resLargoViga" class="text-2xl font-bold text-gray-700">--</span>
+                </div>
+            </div>
+
+            <!-- Previsualización -->
+            <div>
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">Previsualización</h3>
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-2 bg-gray-50 flex justify-center items-center overflow-hidden h-64 w-full">
+                    <svg id="platoSVG" width="100%" height="100%" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet">
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Fórmula -->
+            <div class="text-xs text-gray-600 bg-blue-50 p-3 rounded-lg font-mono border border-blue-100">
+                <p><strong>Fórmula:</strong> (Ancho Faja + Empalmes) / cos(Ángulo)</p>
+                <p id="formulaDetalle" class="mt-1 text-blue-800 font-bold">--</p>
+            </div>
+        </section>
+
+        <!-- Historial -->
+        <section class="bg-white p-5 rounded-lg shadow-md md:col-span-3">
+            <h2 class="text-lg font-bold mb-4 border-b pb-2 text-gray-700">Historial Guardado</h2>
+            <div id="historial" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <p class="text-gray-500 text-sm">No hay medidas guardadas aún.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function calcular() {
+            const anchoFaja = parseFloat(document.getElementById('anchoFaja').value) || 0;
+            const angulo = parseFloat(document.getElementById('angulo').value);
+            const empalmeLado = parseFloat(document.getElementById('empalmeLado').value) || 0;
+            const largoEmpalme = parseFloat(document.getElementById('largoEmpalme').value) || 0;
+            const orientacion = document.getElementById('orientacion').value;
+            const anchoViga = parseFloat(document.getElementById('anchoViga').value) || 0;
+            const separacionVigas = parseFloat(document.getElementById('separacionVigas').value) || 0;
+
+            const radianes = angulo * Math.PI / 180;
+            const coseno = Math.cos(radianes);
+            
+            const perimetroTotal = anchoFaja + (empalmeLado * 2);
+            const anchoPlato = perimetroTotal / coseno;
+
+            let cantPlatos = 0;
+            if (orientacion === 'vertical') {
+                cantPlatos = Math.ceil(largoEmpalme / anchoPlato); 
+                if(cantPlatos === 0 && largoEmpalme > 0) cantPlatos = 1;
+            } else {
+                cantPlatos = Math.ceil(largoEmpalme / anchoFaja); 
+                if(cantPlatos === 0 && largoEmpalme > 0) cantPlatos = 1;
+            }
+
+            const espacioUtilVigas = anchoFaja - 2; 
+            let cantVigas = 0;
+            if (anchoViga > 0) {
+                cantVigas = Math.floor((espacioUtilVigas + separacionVigas) / (anchoViga + separacionVigas));
+            }
+            if (cantVigas < 0) cantVigas = 0;
+
+            const largoViga = orientacion === 'horizontal' ? anchoPlato : anchoFaja;
+
+            document.getElementById('resAnchoPlato').innerText = anchoPlato.toFixed(2) + '"';
+            document.getElementById('resCantPlatos').innerText = cantPlatos;
+            document.getElementById('resCantVigas').innerText = cantVigas;
+            document.getElementById('resLargoViga').innerText = largoViga.toFixed(2) + '"';
+            document.getElementById('formulaDetalle').innerText = `(${anchoFaja} + ${empalmeLado} + ${empalmeLado}) / ${coseno.toFixed(3)} = ${anchoPlato.toFixed(2)}"`;
+
+            dibujarPlato(anchoFaja, anchoPlato, angulo, orientacion, cantPlatos, anchoViga, cantVigas);
+        }
+
+        function dibujarPlato(anchoFaja, anchoPlato, angulo, orientacion, cantPlatos, anchoViga, cantVigas) {
+            const svg = document.getElementById('platoSVG');
+            svg.innerHTML = ''; 
+
+            const anchoDibujo = 360;
+            const altoDibujo = 160;
+            
+            const maxDimension = Math.max(anchoFaja, anchoPlato * (orientacion === 'vertical' ? cantPlatos : 1));
+            const escala = maxDimension > 0 ? (Math.min(anchoDibujo, altoDibujo) / maxDimension) : 1;
+
+            const fajaW = anchoFaja * escala;
+            const fajaH = anchoPlato * escala;
+
+            let fajaHTML = `<rect x="${(400-fajaW)/2}" y="${(200-fajaH)/2}" width="${fajaW}" height="${fajaH}" fill="#e5e7eb" stroke="#9ca3af" stroke-dasharray="4" />`;
+            let platosHTML = '';
+            const numPlatos = cantPlatos > 0 ? cantPlatos : 1;
+            
+            if (orientacion === 'vertical') {
+                for (let i = 0; i < numPlatos; i++) {
+                    let x = (400 - (fajaW * numPlatos)) / 2 + (i * fajaW);
+                    platosHTML += `<rect x="${x}" y="${(200-fajaH)/2}" width="${fajaW}" height="${fajaH}" fill="rgba(245, 158, 11, 0.3)" stroke="#f59e0b" stroke-width="2" />`;
+                }
+            } else {
+                for (let i = 0; i < numPlatos; i++) {
+                    let y = (200 - (fajaH * numPlatos)) / 2 + (i * fajaH);
+                    platosHTML += `<rect x="${(400-fajaW)/2}" y="${y}" width="${fajaW}" height="${fajaH}" fill="rgba(245, 158, 11, 0.3)" stroke="#f59e0b" stroke-width="2" />`;
+                }
+            }
+
+            let vigasHTML = '';
+            if (orientacion === 'vertical') {
+                const espacioVigas = fajaW / (cantVigas + 1);
+                for (let i = 1; i <= cantVigas; i++) {
+                     vigasHTML += `<line x1="${(400-fajaW)/2 + (i*espacioVigas)}" y1="${(200-fajaH)/2}" x2="${(400-fajaW)/2 + (i*espacioVigas)}" y2="${(200+fajaH)/2}" stroke="#1f2937" stroke-width="${Math.max(1, anchoViga * escala * 0.5)}" opacity="0.6"/>`;
+                }
+            } else {
+                 const espacioVigas = fajaH / (cantVigas + 1);
+                 for (let i = 1; i <= cantVigas; i++) {
+                     vigasHTML += `<line x1="${(400-fajaW)/2}" y1="${(200-fajaH)/2 + (i*espacioVigas)}" x2="${(400+fajaW)/2}" y2="${(200-fajaH)/2 + (i*espacioVigas)}" stroke="#1f2937" stroke-width="${Math.max(1, anchoViga * escala * 0.5)}" opacity="0.6"/>`;
+                 }
+            }
+
+            let leyenda = `
+                <text x="10" y="20" font-size="10" fill="#6b7280">Faja: ${anchoFaja}"</text>
+                <text x="10" y="35" font-size="10" fill="#6b7280">Plato: ${anchoPlato.toFixed(2)}"</text>
+                <text x="10" y="50" font-size="10" fill="#6b7280">Vigas: ${cantVigas} unid.</text>
+            `;
+
+            svg.innerHTML = fajaHTML + platosHTML + vigasHTML + leyenda;
+        }
+
+        function guardarMedidas() {
+            const datos = {
+                fecha: new Date().toLocaleString(),
+                anchoFaja: document.getElementById('anchoFaja').value,
+                angulo: document.getElementById('angulo').value,
+                empalmeLado: document.getElementById('empalmeLado').value,
+                largoEmpalme: document.getElementById('largoEmpalme').value,
+                orientacion: document.getElementById('orientacion').value,
+                anchoViga: document.getElementById('anchoViga').value,
+                separacionVigas: document.getElementById('separacionVigas').value,
+                resultadoPlato: document.getElementById('resAnchoPlato').innerText
+            };
+
+            let historial = JSON.parse(localStorage.getItem('historialEmpalmes')) || [];
+            historial.unshift(datos); 
+            localStorage.setItem('historialEmpalmes', JSON.stringify(historial));
+            alert('✅ Medidas guardadas.');
+            cargarHistorial();
+        }
+
+        function cargarHistorial() {
+            const contenedor = document.getElementById('historial');
+            let historial = JSON.parse(localStorage.getItem('historialEmpalmes')) || [];
+
+            if (historial.length === 0) {
+                contenedor.innerHTML = '<p class="text-gray-500 text-sm">No hay medidas guardadas aún.</p>';
+                return;
+            }
+
+            contenedor.innerHTML = '';
+            historial.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "border p-3 rounded-lg bg-gray-50 text-sm relative shadow-sm";
+                card.innerHTML = `
+                    <p class="font-bold text-amber-600 text-base">Plato: ${item.resultadoPlato}</p>
+                    <p class="text-xs text-gray-600 mt-1">Faja: ${item.anchoFaja}" | Ángulo: ${item.angulo}°</p>
+                    <p class="text-xs text-gray-600">Empalme: ${item.largoEmpalme}" (${item.orientacion})</p>
+                    <p class="text-xs text-gray-400 mt-2">${item.fecha}</p>
+                    <div class="flex justify-end gap-2 mt-2">
+                        <button onclick='cargarDatos(${index})' class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded">Cargar</button>
+                        <button onclick='eliminarDato(${index})' class="text-xs bg-red-100 text-red-700 px-3 py-1 rounded">Borrar</button>
+                    </div>
+                `;
+                contenedor.appendChild(card);
+            });
+        }
+
+        function cargarDatos(index) {
+            let historial = JSON.parse(localStorage.getItem('historialEmpalmes'));
+            const item = historial[index];
+            
+            document.getElementById('anchoFaja').value = item.anchoFaja;
+            document.getElementById('angulo').value = item.angulo;
+            document.getElementById('empalmeLado').value = item.empalmeLado;
+            document.getElementById('largoEmpalme').value = item.largoEmpalme;
+            document.getElementById('orientacion').value = item.orientacion;
+            document.getElementById('anchoViga').value = item.anchoViga;
+            document.getElementById('separacionVigas').value = item.separacionVigas;
+            
+            calcular();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarDato(index) {
+            let historial = JSON.parse(localStorage.getItem('historialEmpalmes'));
+            historial.splice(index, 1);
+            localStorage.setItem('historialEmpalmes', JSON.stringify(historial));
+            cargarHistorial();
+        }
+
+        window.onload = () => {
+            calcular();
+            cargarHistorial();
+        };
+    </script>
+</body>
+</html>
